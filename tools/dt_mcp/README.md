@@ -1,6 +1,6 @@
 # dt_mcp — Dirt Town modding MCP server
 
-A small MCP (Model Context Protocol) server that lets an AI client use the project's Dirt Town tools:
+A small MCP (Model Context Protocol) server that lets an AI client use the Dirt Town tools:
 stock game files, `.mesh` info/convert, walk files, mod checks, BeamNG wheel reading, mesh lint and
 turnaround renders.
 
@@ -8,9 +8,13 @@ Python 3.11 only, no packages to install. Runs on stdio (newline-delimited JSON-
 
 ## Start
 
+From the repo folder (the folder that holds `tools\`):
+
 ```
-tools\python\python.exe tools\dt_mcp\server.py
+python tools\dt_mcp\server.py
 ```
+
+If the repo has its own Python, use `tools\python\python.exe` instead of `python`.
 
 Environment (optional):
 
@@ -21,27 +25,33 @@ Environment (optional):
 
 ## Client setup
 
-Add this to your MCP client config (Claude Desktop, Codex, Cursor, ...). Use the full paths on your PC.
+Add this to your MCP client config (Freebuff Desktop, Claude Desktop, Codex, Cursor, ...). Use the full
+paths on your PC.
 
 ```json
 {
   "mcpServers": {
     "dirt-town-mods": {
-      "command": "C:\\DopesAIProjects\\GameBuilding\\tools\\python\\python.exe",
-      "args": ["C:\\DopesAIProjects\\GameBuilding\\tools\\dt_mcp\\server.py"]
+      "type": "stdio",
+      "command": "C:\\Path\\To\\python.exe",
+      "args": ["C:\\Path\\To\\SMOKE-FORGE-DirtTown-MCP\\tools\\dt_mcp\\server.py"],
+      "env": {
+        "DT_GAME_DIR": "E:\\Games Folder\\DirtTown Game Files\\Dirt Town",
+        "DT_BLENDER": "C:\\Program Files\\Blender Foundation\\Blender 5.2\\blender.exe"
+      }
     }
   }
 }
 ```
 
-Freebuff Desktop reads its connectors from `~/.agents\mcp.json`. The `dirt-town-mods` entry is
-installed there. Open Connectors in Freebuff, approve the connector and its tools, and turn it on.
+Freebuff Desktop reads its MCP servers from `%USERPROFILE%\.agents\mcp.json`. Add the `dirt-town-mods` entry
+there, restart Freebuff, open **Integrations**, approve the connector and turn it on.
 
 ## Tools
 
 | Tool | What it does |
 |---|---|
-| `stock_list` | list files in `data.pack` (pattern, e.g. `machines/`, `machines/*.toml`) |
+| `stock_list` | list files in `data.pack` (plain text match, e.g. `machines/` or `machines/hooklift`) |
 | `stock_get` | copy stock files to the cache `work\game_ref` (read only from the game folder) |
 | `mesh_info` | `dt_mesh.py info`: parts, pivots, parents, sizes, materials, colours |
 | `mesh_toobj` | `.mesh` to OBJ + MTL (default `work\dt_mcp_out\<name>.obj`) |
@@ -54,17 +64,18 @@ installed there. Open Connectors in Freebuff, approve the connector and its tool
 | `mesh_lint` | rules check + comparison with a stock class mesh + walk hash check |
 | `render_turnaround` | Blender workbench renders (PNG returned as image blocks), default `work\dt_mcp_out\<name>_turnaround\` |
 
-Paths in tool calls are from the project root (`C:\DopesAIProjects\GameBuilding`). Outputs must stay inside
-the workspace. The server never writes to the game folder and cannot run the game, so in-game behaviour is
-still untested.
+Paths in tool calls are relative to the repo folder. Outputs must stay inside the repo folder. The server
+never writes to the game folder and cannot run the game, so in-game behaviour is still untested.
 
 ## Check
 
 ```
-tools\python\python.exe tools\dt_mcp\selfcheck.py
+python tools\dt_mcp\selfcheck.py
 ```
 
-Runs the server and calls every tool on real project files; exit code 0 when all pass.
+Runs the server and calls the tools. Exit code 0 when all pass. Tests that need an optional input are
+skipped when it is missing: Blender for `render_turnaround`, BeamNG files for `jbeam_wheels`, a finished
+mod folder for `mod_check`.
 
 ## Files
 
@@ -75,3 +86,6 @@ Runs the server and calls every tool on real project files; exit code 0 when all
 - `turnaround.py` + `render_turnaround.py` — OBJ + Blender render script
 - `dtlib.py` — shared paths, subprocess helpers
 - `selfcheck.py` — end-to-end check
+
+The server calls `tools/dt_mesh.py`, `tools/dt_walk.py`, `tools/dt_check.py` and `tools/dt_files.py`
+from the repo's `tools\` folder.
