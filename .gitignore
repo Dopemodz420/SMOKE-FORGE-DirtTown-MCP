@@ -1,0 +1,6 @@
+# Python
+__pycache__/
+*.pyc
+
+# Scratch outputs made by the server and tools
+work/
