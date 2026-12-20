@@ -55,6 +55,37 @@ No game files are in this repo. Each PC reads stock files from its own game fold
    Exit code 0 means every check passed. SKIP means an optional input is not on this PC
    (no Blender, no BeamNG files, no finished mod folder).
 
+## Set it up on your main PC
+
+1. Open a terminal in the folder you want, for example `C:\`, and clone the repo:
+
+   ```
+   git clone https://github.com/Dopemodz420/SMOKE-FORGE-DirtTown-MCP
+   ```
+
+   This makes `C:\SMOKE-FORGE-DirtTown-MCP`. Run `git pull` in that folder later to get updates.
+
+2. Find the paths on this PC:
+
+   ```
+   where python
+   ```
+
+   Use the `python.exe` it prints. Note your Dirt Town folder (the one with `data.pack`) and your
+   `blender.exe`.
+
+3. Check the server:
+
+   ```
+   python C:\SMOKE-FORGE-DirtTown-MCP\tools\dt_mcp\selfcheck.py
+   ```
+
+4. Open `%USERPROFILE%\.agents\mcp.json` and add the `dirt-town-mods` entry from
+   [Freebuff Desktop](#freebuff-desktop) below, with this PC's paths. If the file already has an
+   older `dirt-town-mods` entry, replace it.
+
+5. Restart Freebuff. Open **Integrations**, find `dirt-town-mods`, approve it and turn it on.
+
 ## Connect it to your AI client
 
 ### Freebuff Desktop
@@ -131,10 +162,23 @@ git pull
 
 Or download the ZIP again and replace the files.
 
-## Limits
+## Tested on
 
-- Paths in tool calls are relative to the repo folder. Outputs must stay inside that folder.
-- The server cannot start Dirt Town and cannot test a mod in the game. In-game behaviour is
-  untested until you install the mod and run the game.
-- Stock files are only read from `DT_GAME_DIR`. The server never writes to the game folder.
-- Check the model licence or permission before you share a mod.
+- Windows PC with Python 3.11, Dirt Town `data.pack` (822 files) and Blender 5.2.
+- `selfcheck.py` in this repo folder: 16 PASS, 0 FAIL, 4 SKIP (the optional BeamNG, mod folder and
+  finished mesh test files are not in this repo).
+- MCP protocol `2025-06-18`; older and newer protocol versions from the client are accepted.
+- **Not tested in Dirt Town itself.** The server cannot start the game. A mod still needs an install
+  and a test on a PC with the game. Other game builds and other Python 3.11 setups are untested.
+
+## Credits and licence
+
+MIT licence, see [LICENSE](LICENSE).
+
+- `tools/dt_mcp/` (server, modules, self-check) and this README: Copyright (c) 2026 Dopemodz420
+  (Smoke Forge Labs).
+- `tools/dt_mesh.py`, `tools/dt_walk.py`, `tools/dt_check.py`, `tools/dt_files.py`: from
+  [veilednet/DirtTownModLoader](https://github.com/veilednet/DirtTownModLoader), MIT licence,
+  Copyright (c) 2026 veilednet.
+- Dirt Town is a game by its own developers. This repo has no game files and is not affiliated
+  with them.
