@@ -94,9 +94,9 @@ try:
 
     r = rpc("tools/list")
     names = [t["name"] for t in r["result"]["tools"]]
-    want = ["stock_list", "stock_get", "mesh_info", "mesh_toobj", "mesh_obj", "walk_make", "walk_rehash", "walk_check",
-            "mod_check", "jbeam_wheels", "mesh_lint", "render_turnaround"]
-    step("tools/list has all 12 tools", all(w in names for w in want), ", ".join(names))
+    want = ["stock_list", "stock_get", "stock_parts", "mesh_info", "mesh_toobj", "mesh_obj", "walk_make", "walk_rehash",
+            "walk_check", "mod_check", "jbeam_wheels", "mesh_lint", "render_turnaround"]
+    step("tools/list has all 13 tools", all(w in names for w in want), ", ".join(names))
     for t in r["result"]["tools"]:
         if t["inputSchema"].get("type") != "object":
             step("schema object: " + t["name"], False)
@@ -104,6 +104,9 @@ try:
     check("stock list", "stock_list", {"pattern": "machines/hooklift"}, "hooklift.mesh")
     check("stock get", "stock_get", {"pattern": "machines/truck.mesh"}, "work/game_ref/machines/truck.mesh")
     check("stock get (hooklift)", "stock_get", {"pattern": "machines/hooklift.mesh"}, "work/game_ref/machines/hooklift.mesh")
+    sp = check("stock parts (truck)", "stock_parts", {"mesh": "truck"}, "58 parts")
+    step("stock parts: truck lists wheel_fl and cab_wheel", "wheel_fl" in sp and "cab_wheel" in sp)
+    check("stock parts (hooklift)", "stock_parts", {"mesh": "machines/hooklift.mesh"}, "tip_frame")
     check("mesh info (stock)", "mesh_info", {"mesh": "work/game_ref/machines/hooklift.mesh"}, "96 parts")
     check("mesh toobj", "mesh_toobj", {"mesh": "work/game_ref/machines/truck.mesh", "obj": OUT + "/truck.obj"}, "wrote")
     check("mesh obj with stock class", "mesh_obj",

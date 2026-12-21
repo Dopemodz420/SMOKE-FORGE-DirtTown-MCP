@@ -71,6 +71,22 @@ def stock_file(name):
     raise ToolError("stock file %r not found in data.pack (try stock_list)" % name)
 
 
+def stock_parts(name):
+    """Part list of a stock class mesh: index, name, parent, pivot, triangles."""
+    dt_mesh = load_module("dt_mesh.py")
+    path = stock_class_mesh(name or "")
+    m = dt_mesh.load(str(path))
+    tris = [0] * len(m["parts"])
+    for (pi, mat, i0, ic, v0) in m["ranges"]:
+        tris[pi] += ic // 3
+    lines = ["%s: version %d, %d parts" % (show(path), m["version"], len(m["parts"])),
+             "  #  part                         parent  pivot (x, y, z)            triangles"]
+    for i, pt in enumerate(m["parts"]):
+        x, y, z = pt["pivot"]
+        lines.append("  %-2d %-28s %6d  (%7.3f, %7.3f, %7.3f)  %9d" % (i, pt["name"], pt["parent"], x, y, z, tris[i]))
+    return "\n".join(lines)
+
+
 def stock_class_mesh(name):
     """The stock .mesh of a machine class, e.g. 'truck', 'hooklift', 'tipper', 'bale_trailer'."""
     n = str(name).strip().replace("\\", "/")

@@ -53,6 +53,7 @@ there, restart Freebuff, open **Integrations**, approve the connector and turn i
 |---|---|
 | `stock_list` | list files in `data.pack` (plain text match, e.g. `machines/` or `machines/hooklift`) |
 | `stock_get` | copy stock files to the cache `work\game_ref` (read only from the game folder) |
+| `stock_parts` | list the parts of a stock class mesh (`truck`, `hooklift`, `tipper`, ...): name, parent, pivot, triangles |
 | `mesh_info` | `dt_mesh.py info`: parts, pivots, parents, sizes, materials, colours |
 | `mesh_toobj` | `.mesh` to OBJ + MTL (default `work\dt_mcp_out\<name>.obj`) |
 | `mesh_obj` | OBJ to `.mesh`; `like` takes a stock class name (`truck`, `hooklift`, `tipper`, ...) or `.mesh`; `pivot`, `scale`, `turn`, `linear_colours` |

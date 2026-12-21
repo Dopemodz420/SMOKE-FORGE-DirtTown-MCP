@@ -18,6 +18,7 @@ It never writes into the game folder and cannot start the game.
 | `tools/dt_walk.py` | walk file maker, rehash and check |
 | `tools/dt_check.py` | format 2 mod folder checker |
 | `tools/dt_files.py` | reads `data.pack`: stock file list and copy out |
+| `docs/STOCK_RULES.md` | stock part names per machine class, what extra parts like `bumper` or `shock_*_shaft` can do, and `.coarse` far-copy files |
 
 The four `tools/dt_*.py` tools come from the Dirt Town Mod Loader toolset. The server calls them.
 
@@ -128,6 +129,7 @@ Use the same `mcpServers` entry above in the client's MCP config file.
 |---|---|
 | `stock_list` | list files in `data.pack` (text match, e.g. `machines/`) |
 | `stock_get` | copy stock files to the cache `work\game_ref` (reads the game folder only) |
+| `stock_parts` | list the parts of a stock class mesh (`truck`, `hooklift`, `tipper`, ...): name, parent, pivot, triangles |
 | `mesh_info` | `dt_mesh.py info`: parts, pivots, parents, sizes, materials, colours |
 | `mesh_toobj` | `.mesh` to OBJ + MTL |
 | `mesh_obj` | OBJ to `.mesh`; `like` takes a stock class (`truck`, `hooklift`, `tipper`, ...) |
@@ -143,7 +145,8 @@ Details of each tool: `tools/dt_mcp/README.md`.
 
 ## Typical workflow
 
-1. `stock_get` a stock class model, for example `machines/truck.mesh`, and read it with `mesh_info`.
+1. `stock_get` a stock class model, for example `machines/truck.mesh`. Read its part list with `stock_parts`
+   (the names the game moves for that class) and more detail with `mesh_info`. See `docs/STOCK_RULES.md`.
 2. Build your model in Blender. One object per part, named as the class expects
    (`body`, `wheel_fl`, `wheel_fr`, `wheel_rl`, `wheel_rr`, ...). Metres, ground `y = 0`,
    `+x` = left, `y` = up, `z` = forward.
@@ -165,8 +168,8 @@ Or download the ZIP again and replace the files.
 ## Tested on
 
 - Windows PC with Python 3.11, Dirt Town `data.pack` (822 files) and Blender 5.2.
-- `selfcheck.py` in this repo folder: 16 PASS, 0 FAIL, 4 SKIP (the optional BeamNG, mod folder and
-  finished mesh test files are not in this repo).
+- `selfcheck.py` in this repo folder: 19 PASS, 0 FAIL, 4 SKIP (the optional BeamNG, mod folder and
+  finished mesh test files are not in this repo). All 13 tools are called.
 - MCP protocol `2025-06-18`; older and newer protocol versions from the client are accepted.
 - **Not tested in Dirt Town itself.** The server cannot start the game. A mod still needs an install
   and a test on a PC with the game. Other game builds and other Python 3.11 setups are untested.

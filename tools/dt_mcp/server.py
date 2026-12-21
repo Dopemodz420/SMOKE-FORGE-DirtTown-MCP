@@ -21,7 +21,7 @@ import turnaround  # noqa: E402
 from dtlib import ROOT, ToolError, need_inside_root, resolve, run_dt_tool, show  # noqa: E402
 
 SERVER_NAME = "dirt-town-mods"
-SERVER_VERSION = "0.1.0"
+SERVER_VERSION = "0.2.0"
 PROTOCOL_VERSIONS = ["2025-06-18", "2025-03-26", "2024-11-05"]
 
 INSTRUCTIONS = (
@@ -29,8 +29,9 @@ INSTRUCTIONS = (
     "One OBJ object/group per part (body, wheel_fl, wheel_fr, wheel_rl, wheel_rr ...). Colour comes from "
     "vertex colours or material names with 6 hex digits; material 10 = vertex colour, 11 = mirror, 5 = hidden "
     "cab volume (not windows). Paths are relative to the project root (the folder that holds tools\\dt_mcp). "
-    "Typical order: jbeam_wheels -> mesh_obj --like stock -> walk_make -> mesh_lint --stock-class -> "
-    "render_turnaround -> mod_check. The game is never changed and game tests are not possible here."
+    "Typical order: stock_list -> stock_parts -> jbeam_wheels -> mesh_obj --like stock -> walk_make -> "
+    "mesh_lint --stock-class -> render_turnaround -> mod_check. The game is never changed and game tests are "
+    "not possible here."
 )
 
 # ------------------------------------------------------------------------------------------ tool handlers
@@ -40,6 +41,10 @@ def t_stock_list(a):
 
 def t_stock_get(a):
     return stock.stock_get(a.get("pattern", "")), [], False
+
+
+def t_stock_parts(a):
+    return stock.stock_parts(a.get("mesh", "")), [], False
 
 
 def _mesh(mesh):
@@ -206,6 +211,17 @@ TOOLS = [
             "pattern": {"type": "string", "description": "File path, folder or pattern in data.pack."}},
             "required": ["pattern"]},
         "fn": t_stock_get,
+    },
+    {
+        "name": "stock_parts",
+        "description": "List the parts of a stock machine class mesh from data.pack (cached in work\\game_ref): "
+                       "index, name, parent, pivot (x, y, z) and triangles. These are the names the game moves "
+                       "for that class. Give a class name ('truck', 'hooklift', 'tipper', 'dirtbike', ...) or the "
+                       "stock file ('machines/truck.mesh').",
+        "inputSchema": {"type": "object", "properties": {
+            "mesh": {"type": "string", "description": "Stock class name (truck, hooklift, tipper, dirtbike, ...) or stock .mesh name."}},
+            "required": ["mesh"]},
+        "fn": t_stock_parts,
     },
     {
         "name": "mesh_info",
